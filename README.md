@@ -41,6 +41,30 @@ Data laporan lama tidak disertakan di Git karena berisi informasi kontak pelapor
 
 Akun lokal menyimpan password dalam bentuk hash Laravel. Pendaftaran tidak memverifikasi NIM ke sistem UMM. Pengunjung dapat melihat halaman utama dan mencari laporan; pengguna yang masuk dapat membuat, mengubah, dan menghapus laporan.
 
+## API & JWT (Week 11–12)
+
+Autentikasi API memakai JWT (`php-open-source-saver/jwt-auth`), terpisah dari login web yang tetap memakai session. Siapkan secret sekali:
+
+```sh
+php artisan jwt:secret
+```
+
+| Method | Endpoint | Akses | Keterangan |
+| --- | --- | --- | --- |
+| POST | `/api/login` | publik | body `nim` + `password`, mengembalikan `access_token` |
+| GET | `/api/me` | token | data pengguna dari token |
+| POST | `/api/refresh` | token | menukar token dengan yang baru |
+| POST | `/api/logout` | token | token dimasukkan ke blacklist |
+| GET | `/api/items` | token | daftar laporan, filter `q`, `status`, `kategori` |
+| GET | `/api/items/{id}` | token | detail laporan |
+| POST | `/api/items` | token | buat laporan (JSON atau `multipart/form-data` dengan field `foto`) |
+| PUT | `/api/items/{id}` | token | ubah laporan; untuk upload foto kirim `POST` + field `_method=PUT` |
+| DELETE | `/api/items/{id}` | token | hapus laporan beserta file fotonya |
+
+Kirim token pada header `Authorization: Bearer <token>`. Tanpa token atau dengan token tidak valid, API menjawab `401` berbentuk JSON.
+
+Upload foto (Week 12): file divalidasi (`image`, `mimes:jpeg,png,webp`, maks. 5 MB), disimpan di disk `public` pada folder `barang/`, dan hanya path-nya yang disimpan di kolom `foto`. Jalankan `php artisan storage:link` agar file bisa diakses dari browser.
+
 ## Struktur data
 
 Model `App\Models\Barang` menyimpan nama, kategori, lokasi, tanggal, jam, deskripsi, status, identitas kontak pelapor, foto, dan lokasi penyimpanan. Migration tabel `barangs` dijalankan dengan:
