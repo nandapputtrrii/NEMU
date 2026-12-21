@@ -90,6 +90,17 @@ class ApiJwtTest extends TestCase
             ->assertJsonPath('data.0.nama', 'Dompet');
     }
 
+    public function test_configured_frontend_origin_can_preflight_api_requests(): void
+    {
+        $this->call('OPTIONS', '/api/items', server: [
+            'HTTP_ORIGIN' => 'http://localhost:3000',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+            'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'authorization,content-type',
+        ])
+            ->assertNoContent()
+            ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
+    }
+
     public function test_me_returns_the_authenticated_user(): void
     {
         $user = User::factory()->create(['nim' => '20240012']);

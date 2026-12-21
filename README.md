@@ -33,7 +33,7 @@ Buka `http://127.0.0.1:8000`.
 - `/` — halaman utama NEMU dengan ringkasan, pencarian, filter, dan laporan terbaru.
 - `/lapor-hilang` — formulir laporan barang hilang.
 - `/lapor-temuan` — formulir laporan barang ditemukan.
-- `/laporan` — daftar laporan dengan aksi edit dan hapus.
+- `/laporan` — daftar laporan, pencarian/filter, dan CRUD yang terhubung ke REST API.
 - `/register` — membuat akun NEMU lokal dengan NIM dan password.
 - `/login` — masuk menggunakan akun NEMU yang sudah terdaftar.
 
@@ -64,6 +64,12 @@ php artisan jwt:secret
 Kirim token pada header `Authorization: Bearer <token>`. Tanpa token atau dengan token tidak valid, API menjawab `401` berbentuk JSON.
 
 Upload foto (Week 12): file divalidasi (`image`, `mimes:jpeg,png,webp`, maks. 5 MB), disimpan di disk `public` pada folder `barang/`, dan hanya path-nya yang disimpan di kolom `foto`. Jalankan `php artisan storage:link` agar file bisa diakses dari browser.
+
+## Integrasi API (Week 13)
+
+Week 13 terintegrasi pada alur yang sudah ada, bukan halaman terpisah. Form login meminta JWT melalui `POST /api/login`, lalu halaman `/laporan` memakai Bearer token untuk GET/filter daftar laporan, delete, serta form `/laporan/create` dan `/laporan/{id}/edit` untuk create, update, dan upload foto lewat `FormData`. Token disimpan di `sessionStorage` tab browser.
+
+API di origin Laravel yang sama tidak memerlukan CORS. Untuk frontend terpisah saat development, CORS mengizinkan `http://localhost:3000` dan `http://127.0.0.1:3000` secara default. Ubah `CORS_ALLOWED_ORIGINS` di `.env` menjadi daftar origin frontend yang dipercaya, pisahkan dengan koma. Endpoint menggunakan Bearer token, bukan cookie, sehingga CORS tidak mengizinkan credentials.
 
 ## Struktur data
 

@@ -5,7 +5,7 @@
 
 <div class="field">
     <label for="nama">Nama barang</label>
-    <input id="nama" name="nama" value="{{ old('nama', $item?->nama) }}" maxlength="255" required>
+    <input id="nama" name="nama" value="{{ old('nama', $item?->nama) }}" maxlength="100" required>
     @error('nama') <p class="error">{{ $message }}</p> @enderror
 </div>
 <div class="field">
@@ -58,8 +58,8 @@
     @error('penyimpanan') <p class="error">{{ $message }}</p> @enderror
 </div>
 <div class="field">
-    <label for="deskripsi">Deskripsi <span style="font-weight: normal">(opsional)</span></label>
-    <textarea id="deskripsi" name="deskripsi" maxlength="5000">{{ old('deskripsi', $item?->deskripsi) }}</textarea>
+    <label for="deskripsi">Deskripsi</label>
+    <textarea id="deskripsi" name="deskripsi" maxlength="5000" required>{{ old('deskripsi', $item?->deskripsi) }}</textarea>
     @error('deskripsi') <p class="error">{{ $message }}</p> @enderror
 </div>
 <div class="field">

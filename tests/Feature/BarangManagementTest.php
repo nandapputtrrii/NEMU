@@ -48,6 +48,41 @@ class BarangManagementTest extends TestCase
             ->assertSee('Kunci motor');
     }
 
+    public function test_report_management_page_loads_reports_through_the_api(): void
+    {
+        Barang::create($this->reportData());
+
+        $user = User::factory()->create(['nim' => '20240020']);
+
+        $this->actingAs($user)
+            ->get(route('laporan.index').'?q=Dompet')
+            ->assertOk()
+            ->assertSee('id="reportApiManager"', false)
+            ->assertSee('data-api-url="'.url('/api/items').'"', false)
+            ->assertSee('data-api-nim="20240020"', false)
+            ->assertSee('assets/report-api.js')
+            ->assertSee('Dompet');
+    }
+
+    public function test_existing_create_and_edit_forms_submit_to_the_api(): void
+    {
+        $user = User::factory()->create();
+        $barang = Barang::create($this->reportData());
+
+        $this->actingAs($user)
+            ->get(route('laporan.lost.create'))
+            ->assertOk()
+            ->assertSee('data-api-mode="create"', false)
+            ->assertSee('data-api-url="'.url('/api/items').'"', false)
+            ->assertSee('assets/report-api.js');
+
+        $this->actingAs($user)
+            ->get(route('laporan.edit', $barang))
+            ->assertOk()
+            ->assertSee('data-api-mode="update"', false)
+            ->assertSee('data-api-url="'.url('/api/items/'.$barang->id).'"', false);
+    }
+
     public function test_barang_report_can_be_created_updated_and_deleted(): void
     {
         $this->actingAs(User::factory()->create());
@@ -98,6 +133,7 @@ class BarangManagementTest extends TestCase
             ->assertSee('Masuk ke NEMU')
             ->assertSee('label for="nim">NIM</label>', false)
             ->assertSee('name="password"', false)
+            ->assertSee('data-api-login', false)
             ->assertSee(route('login.store'))
             ->assertSee(route('register'));
 

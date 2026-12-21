@@ -122,7 +122,7 @@
                     <a href="{{ route('laporan.found.create') }}">Lapor temuan</a>
                     <a href="{{ route('laporan.index') }}">Kelola laporan</a>
                     <span>{{ auth()->user()->nim }}</span>
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout') }}" method="POST" data-api-logout>
                         @csrf
                         <button class="auth-link" type="submit">Keluar</button>
                     </form>
@@ -146,5 +146,6 @@
         <p><strong>NEMU</strong></p>
         <p class="muted">&copy; {{ date('Y') }} NEMU. Semoga barangmu cepat ketemu.</p>
     </footer>
+    <script src="{{ asset('assets/api-auth.js') }}" defer></script>
 </body>
 </html>

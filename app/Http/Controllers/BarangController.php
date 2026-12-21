@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,10 +43,14 @@ class BarangController extends Controller
         ]);
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Barang::query();
+        $this->applyFilters($query, $request);
+
         return view('barangs.index', [
-            'barangs' => Barang::query()->latest('tanggal')->get(),
+            'barangs' => $query->latest('tanggal')->get(),
+            'apiToken' => $this->apiToken(),
         ]);
     }
 
@@ -63,7 +68,10 @@ class BarangController extends Controller
     {
         abort_unless(in_array($status, ['Hilang', 'Ditemukan'], true), 404);
 
-        return view('barangs.create', compact('status'));
+        return view('barangs.create', [
+            'status' => $status,
+            'apiToken' => $this->apiToken(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -87,7 +95,10 @@ class BarangController extends Controller
 
     public function edit(Barang $barang): View
     {
-        return view('barangs.edit', compact('barang'));
+        return view('barangs.edit', [
+            'barang' => $barang,
+            'apiToken' => $this->apiToken(),
+        ]);
     }
 
     public function update(Request $request, Barang $barang): RedirectResponse
@@ -149,6 +160,14 @@ class BarangController extends Controller
         if ($status !== '') {
             $query->where('status', $status);
         }
+    }
+
+    private function apiToken(): string
+    {
+        $user = auth()->user();
+        abort_unless($user instanceof User, 401);
+
+        return auth('api')->login($user);
     }
 
     /**

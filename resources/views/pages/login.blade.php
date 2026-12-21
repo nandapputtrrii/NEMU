@@ -12,7 +12,9 @@
             <div class="notice" role="status">{{ session('status') }}</div>
         @endif
 
-        <form action="{{ route('login.store') }}" method="POST">
+        <div class="notice error-notice" id="apiLoginError" role="alert" hidden></div>
+
+        <form action="{{ route('login.store') }}" method="POST" data-api-login>
             @csrf
             <div class="field">
                 <label for="nim">NIM</label>
