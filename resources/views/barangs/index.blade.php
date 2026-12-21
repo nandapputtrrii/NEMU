@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Kelola Laporan')
+@section('meta_description', 'Kelola dan cari laporan barang hilang atau ditemukan yang tersimpan di NEMU.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <style>
@@ -11,7 +13,7 @@
     </style>
 
     <section class="section">
-        <div class="section-heading">
+        <header class="section-heading">
             <div>
                 <p class="eyebrow">Database · Laporan barang</p>
                 <h1>Kelola Laporan</h1>
@@ -21,7 +23,7 @@
                 <a class="button" href="{{ route('laporan.lost.create') }}">＋ Laporan hilang</a>
                 <a class="button gold" href="{{ route('laporan.found.create') }}">＋ Laporan temuan</a>
             </div>
-        </div>
+        </header>
         <div id="reportApiManager"
              data-api-url="{{ url('/api/items') }}"
              data-api-token="{{ $apiToken }}"
@@ -55,7 +57,8 @@
                 <button class="button gold" type="submit">Cari</button>
             </form>
 
-            <section class="panel">
+            <section class="panel" aria-labelledby="report-list-heading">
+                <h2 class="visually-hidden" id="report-list-heading">Daftar laporan</h2>
                 <p class="muted" id="reportApiStatus" role="status" aria-live="polite">Daftar laporan dimuat dari API.</p>
                 <p class="empty" id="reportApiEmpty" @unless ($barangs->isEmpty()) hidden @endunless>Belum ada laporan barang.</p>
                 <div class="manage-table-wrap" id="reportApiTable" @if ($barangs->isEmpty()) hidden @endif>

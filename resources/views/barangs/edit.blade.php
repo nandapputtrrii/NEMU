@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Edit Laporan')
+@section('meta_description', 'Perbarui detail laporan barang di NEMU agar informasi yang ditampilkan tetap akurat.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="section">

@@ -48,6 +48,68 @@ class BarangManagementTest extends TestCase
             ->assertSee('Kunci motor');
     }
 
+    public function test_homepage_uses_nemu_metadata_and_a_query_free_canonical_url(): void
+    {
+        config(['app.url' => 'https://nemu.example']);
+
+        $this->get('/?q=dompet')
+            ->assertOk()
+            ->assertSee('<title>Beranda | NEMU</title>', false)
+            ->assertSee('<meta name="description" content="NEMU membantu mahasiswa UMM mencari dan melaporkan barang hilang atau ditemukan di area kampus.">', false)
+            ->assertSee('<link rel="canonical" href="https://nemu.example/">', false);
+    }
+
+    public function test_homepage_uses_a_webp_logo_and_sized_lazy_report_photos(): void
+    {
+        Barang::create($this->reportData(['foto' => 'barang/dompet.jpg']));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('assets/nemu-logo.webp')
+            ->assertSee('width="40" height="40"', false)
+            ->assertSee('alt="Foto barang Dompet, status hilang"', false)
+            ->assertSee('width="800"', false)
+            ->assertSee('height="600"', false)
+            ->assertSee('loading="lazy"', false);
+    }
+
+    public function test_sitemap_and_robots_use_the_configured_site_url(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        config([
+            'app.env' => 'production',
+            'app.url' => 'https://nemu.example',
+        ]);
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertSee('Disallow: /laporan')
+            ->assertSee('Sitemap: https://nemu.example/sitemap.xml');
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('<loc>https://nemu.example/</loc>', false);
+    }
+
+    public function test_duplicate_home_url_redirects_permanently_to_root(): void
+    {
+        $response = $this->get('/nemu');
+
+        $this->assertSame(301, $response->status());
+        $this->assertSame('/', parse_url((string) $response->headers->get('Location'), PHP_URL_PATH));
+    }
+
+    public function test_http_requests_redirect_to_https_when_configured(): void
+    {
+        config(['app.force_https' => true]);
+
+        $response = $this->get('/?q=dompet');
+
+        $this->assertSame(301, $response->status());
+        $this->assertStringStartsWith('https://', (string) $response->headers->get('Location'));
+    }
+
     public function test_report_management_page_loads_reports_through_the_api(): void
     {
         Barang::create($this->reportData());
@@ -57,6 +119,7 @@ class BarangManagementTest extends TestCase
         $this->actingAs($user)
             ->get(route('laporan.index').'?q=Dompet')
             ->assertOk()
+            ->assertSee('<title>Kelola Laporan | NEMU</title>', false)
             ->assertSee('id="reportApiManager"', false)
             ->assertSee('data-api-url="'.url('/api/items').'"', false)
             ->assertSee('data-api-nim="20240020"', false)
@@ -72,6 +135,7 @@ class BarangManagementTest extends TestCase
         $this->actingAs($user)
             ->get(route('laporan.lost.create'))
             ->assertOk()
+            ->assertSee('<title>Lapor Barang Hilang | NEMU</title>', false)
             ->assertSee('data-api-mode="create"', false)
             ->assertSee('data-api-url="'.url('/api/items').'"', false)
             ->assertSee('assets/report-api.js');
@@ -79,6 +143,7 @@ class BarangManagementTest extends TestCase
         $this->actingAs($user)
             ->get(route('laporan.edit', $barang))
             ->assertOk()
+            ->assertSee('<title>Edit Laporan | NEMU</title>', false)
             ->assertSee('data-api-mode="update"', false)
             ->assertSee('data-api-url="'.url('/api/items/'.$barang->id).'"', false);
     }
@@ -130,6 +195,8 @@ class BarangManagementTest extends TestCase
 
         $this->get(route('login'))
             ->assertOk()
+            ->assertSee('<title>Masuk | NEMU</title>', false)
+            ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
             ->assertSee('Masuk ke NEMU')
             ->assertSee('label for="nim">NIM</label>', false)
             ->assertSee('name="password"', false)
@@ -139,6 +206,7 @@ class BarangManagementTest extends TestCase
 
         $this->get(route('register'))
             ->assertOk()
+            ->assertSee('<title>Daftar | NEMU</title>', false)
             ->assertSee('Buat akun')
             ->assertSee('password_confirmation');
     }

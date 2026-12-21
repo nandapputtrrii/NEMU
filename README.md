@@ -41,6 +41,10 @@ Data laporan lama tidak disertakan di Git karena berisi informasi kontak pelapor
 
 Akun lokal menyimpan password dalam bentuk hash Laravel. Pendaftaran tidak memverifikasi NIM ke sistem UMM. Pengunjung dapat melihat halaman utama dan mencari laporan; pengguna yang masuk dapat membuat, mengubah, dan menghapus laporan.
 
+## SEO teknis
+
+Atur `APP_URL` ke origin kanonis situs saat deploy (gunakan URL HTTPS). `/robots.txt` dan `/sitemap.xml` mengambil origin dari konfigurasi ini; sitemap saat ini hanya mencantumkan halaman utama. Di environment production, HTTPS dipaksakan secara default dan dapat dioverride dengan `FORCE_HTTPS`. URL lama `/nemu` diarahkan permanen ke `/`.
+
 ## API & JWT (Week 11–12)
 
 Autentikasi API memakai JWT (`php-open-source-saver/jwt-auth`), terpisah dari login web yang tetap memakai session. Siapkan secret sekali:

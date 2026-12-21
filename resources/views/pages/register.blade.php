@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Daftar')
+@section('meta_description', 'Buat akun NEMU untuk melaporkan dan mengelola informasi barang hilang atau ditemukan di kampus UMM.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="panel auth-card">

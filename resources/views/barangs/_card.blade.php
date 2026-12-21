@@ -2,8 +2,11 @@
     @if ($barang->foto)
         <img
             src="{{ str_starts_with($barang->foto, 'data:image/') ? $barang->foto : asset('storage/'.$barang->foto) }}"
-            alt="Foto {{ $barang->nama }}"
+            alt="Foto barang {{ $barang->nama }}, status {{ strtolower($barang->status) }}"
+            width="800"
+            height="600"
             loading="lazy"
+            decoding="async"
         >
     @endif
     <div class="item-body">

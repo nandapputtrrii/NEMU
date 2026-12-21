@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Masuk')
+@section('meta_description', 'Masuk ke NEMU untuk membuat, mengelola, dan menghubungi pelapor barang hilang atau ditemukan.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="panel auth-card">

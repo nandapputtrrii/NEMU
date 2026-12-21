@@ -1,14 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Laporan')
+@section('title', $status === 'Hilang' ? 'Lapor Barang Hilang' : 'Lapor Barang Temuan')
+@section('meta_description', 'Kirim laporan barang hilang atau temuan agar mahasiswa UMM dapat membantu mencarinya.')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="section">
-        <div class="page-heading">
+        <header class="page-heading">
             <p class="eyebrow">Lapor barang {{ strtolower($status) }}</p>
             <h1>{{ $status === 'Hilang' ? 'Apa yang hilang?' : 'Apa yang kamu temukan?' }}</h1>
             <p class="hero-copy" style="margin-left: 0">Isi informasi barang agar mahasiswa lain dapat melihat dan membantu.</p>
-        </div>
+        </header>
         <div class="panel form-panel">
             <div class="notice error-notice" id="barangApiError" role="alert" hidden></div>
             <form action="{{ route('laporan.store') }}" method="POST" enctype="multipart/form-data"

@@ -1,10 +1,18 @@
 <!DOCTYPE html>
 <html lang="id">
+@php
+    $canonicalUrl = rtrim((string) config('app.url'), '/').request()->getPathInfo();
+@endphp
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'NEMU') · Lost &amp; Found UMM</title>
+    <title>@yield('title', config('app.name')) | {{ config('app.name') }}</title>
+    <meta name="description" content="@yield('meta_description', 'NEMU membantu mahasiswa UMM mencari dan melaporkan barang hilang atau ditemukan di area kampus.')">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    @hasSection('robots')
+        <meta name="robots" content="@yield('robots')">
+    @endif
     <style>
         :root {
             color-scheme: light;
@@ -34,6 +42,7 @@
         .auth-card h1 { font-size: clamp(2rem, 7vw, 3rem); }
         .auth-note { margin: 22px 0 0; color: var(--muted); font-size: .82rem; }
         .main { width: min(1120px, calc(100% - 40px)); min-height: calc(100vh - 150px); margin: auto; }
+        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         .hero { max-width: 860px; margin: auto; padding: 82px 0 64px; text-align: center; }
         .eyebrow { margin: 0 0 8px; color: var(--red); font: .85rem ui-monospace, SFMono-Regular, Menlo, monospace; }
         h1, h2, h3, p { margin-top: 0; }
@@ -112,7 +121,10 @@
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="{{ route('home') }}">
-                <img src="{{ asset('assets/Bruh-removebg-preview.png') }}" alt="">
+                <picture>
+                    <source srcset="{{ asset('assets/nemu-logo.webp') }}" type="image/webp">
+                    <img src="{{ asset('assets/Bruh-removebg-preview.png') }}" alt="" width="40" height="40">
+                </picture>
                 <strong>NEMU</strong>
             </a>
             <nav class="nav" aria-label="Menu utama">
@@ -146,6 +158,8 @@
         <p><strong>NEMU</strong></p>
         <p class="muted">&copy; {{ date('Y') }} NEMU. Semoga barangmu cepat ketemu.</p>
     </footer>
-    <script src="{{ asset('assets/api-auth.js') }}" defer></script>
+    @if (auth()->check() || request()->routeIs('login'))
+        <script src="{{ asset('assets/api-auth.js') }}" defer></script>
+    @endif
 </body>
 </html>

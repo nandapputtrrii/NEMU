@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'NEMU UMM')
+@section('title', 'Beranda')
+@section('meta_description', 'NEMU membantu mahasiswa UMM mencari dan melaporkan barang hilang atau ditemukan di area kampus.')
 
 @section('content')
     <section class="hero" id="beranda">
@@ -14,7 +15,8 @@
         </div>
     </section>
 
-    <section class="summary" aria-label="Ringkasan laporan">
+    <section class="summary" aria-labelledby="summary-heading">
+        <h2 class="visually-hidden" id="summary-heading">Ringkasan laporan</h2>
         @foreach ($ringkasanLaporan as $label => $jumlah)
             <article class="summary-card">
                 <strong>{{ $jumlah }}</strong>
@@ -24,13 +26,13 @@
     </section>
 
     <section class="section" id="showcase">
-        <div class="section-heading">
+        <header class="section-heading">
             <div>
                 <p class="eyebrow">Barang ditemukan terbaru</p>
                 <h2>Ada yang kamu kenal?</h2>
             </div>
             <a href="#cari">Lihat semua laporan</a>
-        </div>
+        </header>
         <div class="item-grid">
             @forelse ($barangDitemukan as $barang)
                 @include('barangs._card', ['barang' => $barang])
